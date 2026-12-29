@@ -1,516 +1,381 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HK Hind Public School</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #f1f5f9;
-      color: #0f172a;
-      overflow-x: hidden;
-    }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HK Hind Public School</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f1f5f9;color:#0f172a;overflow-x:hidden}
 
-    /* Intro Splash Overlay */
-    #introOverlay {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: radial-gradient(circle at 50% 35%, #1e3a8a 0%, #0f172a 75%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      user-select: none;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
-    }
-    #introOverlay.done {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
+  /* ================= INTRO ================= */
+  #introOverlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 50% 32%,#1b3a6b 0%,#0b1f3a 55%,#060f1e 100%);
+    cursor:pointer;user-select:none;transition:opacity .5s ease,visibility .5s ease}
+  #introOverlay.done{opacity:0;visibility:hidden;pointer-events:none}
 
-    .stage {
-      position: relative;
-      width: min(760px, 96vw);
-      height: min(460px, 76vh);
-      overflow: hidden;
-      border-radius: 20px;
-      background: linear-gradient(180deg, #1d4ed8 0%, #0f172a 72%, #1e293b 72%, #020617 100%);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-    }
+  .stage{position:relative;width:min(780px,94vw);height:min(470px,78vh);overflow:hidden;border-radius:22px;
+    background:linear-gradient(180deg,#12294d 0%,#0a1a33 62%,#071427 62.2%,#040d1a 100%);
+    box-shadow:0 26px 70px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07)}
+  .stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:38%;
+    background:radial-gradient(60% 100% at 50% 100%,rgba(241,165,4,.10),transparent 70%);pointer-events:none}
 
-    .skip-hint {
-      position: absolute;
-      top: 14px;
-      right: 16px;
-      z-index: 30;
-      background: rgba(255, 255, 255, 0.14);
-      color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      letter-spacing: 0.4px;
-      backdrop-filter: blur(6px);
-    }
+  .skip-hint{position:absolute;top:14px;right:16px;z-index:40;background:rgba(255,255,255,.12);
+    color:#e8eefc;border:1px solid rgba(255,255,255,.26);padding:7px 13px;border-radius:999px;
+    font-size:12px;letter-spacing:.3px;backdrop-filter:blur(6px)}
 
-    /* Kid container: 0s -> 6.4s total */
-    .kid-wrap {
-      position: absolute;
-      bottom: 56px;
-      left: 50%;
-      width: 210px;
-      height: 290px;
-      transform: translateX(-140vw);
-      animation: kidJourney 6.4s cubic-bezier(0.22, 0.85, 0.36, 1) forwards;
-    }
+  /* ---------- kid ---------- */
+  .kid{position:absolute;left:50%;bottom:40px;width:230px;height:330px;margin-left:-115px;
+    transform:translateX(-62vw);animation:kidWalkIn 1.5s cubic-bezier(.25,.9,.3,1) forwards, kidWalkOut 1.3s cubic-bezier(.6,0,.8,.5) 5.15s forwards}
+  @keyframes kidWalkIn{to{transform:translateX(0)}}
+  @keyframes kidWalkOut{to{transform:translateX(62vw)}}
 
-    @keyframes kidJourney {
-      0%   { transform: translateX(-140vw); }
-      18%  { transform: translateX(-50%); }     /* center mein rukta hai */
-      72%  { transform: translateX(-50%); }     /* notebook + thumbs up */
-      100% { transform: translateX(140vw); }   /* right side walk out */
-    }
+  .kid-shadow{position:absolute;left:50%;bottom:-6px;width:150px;height:22px;margin-left:-75px;border-radius:50%;
+    background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.55),transparent 72%);filter:blur(2px)}
+  .kid-bob{width:100%;height:100%;animation:bob .34s ease-in-out infinite alternate}
+  @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+  .kid.stopped .kid-bob{animation-duration:.9s}
 
-    .kid-bob {
-      width: 100%;
-      height: 100%;
-      animation: bodyBob 0.36s ease-in-out infinite alternate;
-    }
-    .kid-wrap.paused .kid-bob {
-      animation-play-state: paused;
-    }
-    @keyframes bodyBob {
-      from { transform: translateY(0px); }
-      to   { transform: translateY(-7px); }
-    }
+  .leg-l{transform-origin:104px 236px;animation:legL .34s ease-in-out infinite alternate}
+  .leg-r{transform-origin:130px 236px;animation:legR .34s ease-in-out infinite alternate}
+  .kid.stopped .leg-l,.kid.stopped .leg-r{animation:none;transform:rotate(0deg)}
+  @keyframes legL{from{transform:rotate(-19deg)}to{transform:rotate(19deg)}}
+  @keyframes legR{from{transform:rotate(19deg)}to{transform:rotate(-19deg)}}
 
-    /* Walking legs */
-    .leg-left {
-      transform-origin: 92px 195px;
-      animation: legSwingL 0.36s ease-in-out infinite alternate;
-    }
-    .leg-right {
-      transform-origin: 118px 195px;
-      animation: legSwingR 0.36s ease-in-out infinite alternate;
-    }
-    .kid-wrap.paused .leg-left,
-    .kid-wrap.paused .leg-right {
-      animation-play-state: paused;
-    }
-    @keyframes legSwingL {
-      from { transform: rotate(-22deg); }
-      to   { transform: rotate(22deg); }
-    }
-    @keyframes legSwingR {
-      from { transform: rotate(22deg); }
-      to   { transform: rotate(-22deg); }
-    }
+  .arm-r{transform-origin:158px 152px;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+  .kid.thumbs .arm-r{transform:rotate(-126deg) translate(-4px,-10px)}
 
-    /* Eye blink */
-    .eye-lid {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: blink 3.1s infinite;
-    }
-    @keyframes blink {
-      0%, 44%, 48%, 92%, 96%, 100% { transform: scaleY(1); }
-      46%, 94% { transform: scaleY(0.08); }
-    }
+  .eye{transform-box:fill-box;transform-origin:center;animation:blink 2.9s infinite}
+  @keyframes blink{0%,42%,46%,88%,92%,100%{transform:scaleY(1)}44%,90%{transform:scaleY(.06)}}
 
-    /* Thumbs up arm (active around 4.1s - 5.3s) */
-    .arm-right {
-      transform-origin: 146px 128px;
-      transition: transform 0.25s ease;
-    }
-    .kid-wrap.thumbs-up .arm-right {
-      transform: rotate(-118deg) translate(-6px, -6px);
-    }
+  /* ---------- notebook ---------- */
+  .book{position:absolute;left:50%;top:47%;width:300px;height:210px;margin-left:-150px;margin-top:-105px;
+    perspective:1200px;opacity:0;transform:translateY(120px) scale(.18);z-index:20;pointer-events:none;
+    animation:bookUp 1s cubic-bezier(.2,.9,.25,1.02) 1.75s forwards,
+              bookBack .75s cubic-bezier(.5,0,.8,.4) 4.45s forwards}
+  @keyframes bookUp{
+    0%{opacity:0;filter:blur(12px);transform:translateY(120px) scale(.18) rotate(-6deg)}
+    55%{opacity:1;filter:blur(5px);transform:translateY(-26px) scale(1.06) rotate(2deg)}
+    100%{opacity:1;filter:blur(0);transform:translateY(-14px) scale(1) rotate(0deg)}
+  }
+  @keyframes bookBack{
+    0%{opacity:1;filter:blur(0);transform:translateY(-14px) scale(1) rotate(0deg)}
+    100%{opacity:0;filter:blur(7px);transform:translateY(150px) scale(.12) rotate(-24deg)}
+  }
 
-    /* Notebook / Copy animation */
-    .notebook-box {
-      position: absolute;
-      left: 50%;
-      top: 52%;
-      width: 270px;
-      max-width: 78vw;
-      height: 195px;
-      transform: translate(-50%, 40px) scale(0.15);
-      opacity: 0;
-      filter: blur(8px);
-      z-index: 20;
-      pointer-events: none;
-      perspective: 900px;
-    }
-    .notebook-box.pop-in {
-      animation: bookPop 1.05s cubic-bezier(0.18, 0.9, 0.3, 1.05) forwards;
-    }
-    .notebook-box.fly-back {
-      animation: bookFlyBack 0.72s cubic-bezier(0.55, 0.06, 0.68, 0.53) forwards;
-    }
+  .book-3d{position:relative;width:100%;height:100%;transform-style:preserve-3d}
 
-    @keyframes bookPop {
-      0% {
-        opacity: 0;
-        filter: blur(10px);
-        transform: translate(-50%, 70px) scale(0.15);
-      }
-      55% {
-        opacity: 1;
-        filter: blur(3px);
-        transform: translate(-50%, -32px) scale(1.06);
-      }
-      100% {
-        opacity: 1;
-        filter: blur(0px);
-        transform: translate(-50%, -22px) scale(1);
-      }
-    }
+  /* back page (inside) */
+  .page{opacity:0;animation:pageIn .35s ease 2.9s forwards;position:absolute;inset:0;border-radius:10px 18px 18px 10px;background:linear-gradient(160deg,#fdfcf7,#efe9d8);
+    box-shadow:inset 0 0 40px rgba(120,100,60,.18),0 10px 30px rgba(0,0,0,.35);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+    border-left:14px solid #b8860b;padding:16px}
+  .page .emb{opacity:0;transform:scale(.82);animation:embIn .8s cubic-bezier(.2,1.3,.4,1) 3.15s forwards}
+  @keyframes embIn{to{opacity:1;transform:scale(1)}}
+  @keyframes pageIn{to{opacity:1}}
 
-    @keyframes bookFlyBack {
-      0% {
-        opacity: 1;
-        filter: blur(0px);
-        transform: translate(-50%, -22px) scale(1) rotate(0deg);
-      }
-      100% {
-        opacity: 0;
-        filter: blur(6px);
-        transform: translate(-75px, 95px) scale(0.12) rotate(-26deg);
-      }
-    }
+  /* front cover */
+  .cover{position:absolute;inset:0;border-radius:10px 18px 18px 10px;transform-origin:left center;
+    background:linear-gradient(140deg,#1b3f7d 0%,#0d2247 60%,#081733 100%);
+    border-left:16px solid #f1a504;box-shadow:0 22px 44px rgba(0,0,0,.5),inset 0 0 0 2px rgba(255,255,255,.10);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px;
+    backface-visibility:hidden;animation:coverOpen .95s cubic-bezier(.5,0,.3,1) 2.95s forwards,
+               coverClose .55s ease 4.0s forwards}
+  @keyframes coverOpen{to{transform:scaleX(.035) skewY(-.6deg)}}
+  @keyframes coverClose{from{transform:scaleX(.035) skewY(-.6deg)}to{transform:scaleX(1) skewY(0deg)}}
 
-    .notebook-cover {
-      width: 100%;
-      height: 100%;
-      border-radius: 8px 16px 16px 8px;
-      background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
-      border-left: 16px solid #f59e0b;
-      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45), inset 0 0 0 2px rgba(255, 255, 255, 0.14);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 14px 18px;
-      transform-origin: left center;
-      animation: coverOpen 0.7s ease 0.45s both;
-    }
+  .cover .glow{position:absolute;inset:0;border-radius:inherit;overflow:hidden}
+  .cover .glow::before{content:"";position:absolute;top:-40%;left:-60%;width:60%;height:180%;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);transform:rotate(18deg);
+    animation:shine 1.5s ease 2.35s 1 forwards}
+  @keyframes shine{to{left:130%}}
 
-    @keyframes coverOpen {
-      0%   { transform: rotateY(-55deg); }
-      100% { transform: rotateY(0deg); }
-    }
+  .logo-plate{width:96px;height:96px;border-radius:14px;background:#fff;padding:7px;object-fit:contain;
+    box-shadow:0 6px 14px rgba(0,0,0,.45),inset 0 1px 2px rgba(255,255,255,.9),0 0 0 1px rgba(241,165,4,.55);
+    opacity:0;transform:scale(.6);animation:plateIn .7s cubic-bezier(.2,1.4,.4,1) 2.15s forwards}
+  @keyframes plateIn{to{opacity:1;transform:scale(1)}}
 
-    /* Embossed Logo + School Name */
-    .embossed-logo {
-      width: 82px;
-      height: 82px;
-      object-fit: contain;
-      border-radius: 12px;
-      background: #ffffff;
-      padding: 6px;
-      box-shadow:
-        0 4px 10px rgba(0, 0, 0, 0.45),
-        inset 0 1px 2px rgba(255, 255, 255, 0.8);
-      animation: logoPulse 1.4s ease-in-out infinite alternate;
-    }
+  .book-name{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:19px;line-height:1.25;
+    text-align:center;letter-spacing:.4px;color:#f7d67a;
+    text-shadow:0 1px 0 #7a5a06,0 -1px 0 rgba(0,0,0,.7),0 3px 8px rgba(0,0,0,.55);
+    opacity:0;transform:translateY(8px);animation:fadeUp .7s ease 2.45s forwards}
+  @keyframes fadeUp{to{opacity:1;transform:translateY(0)}}
 
-    @keyframes logoPulse {
-      from { transform: scale(0.96); }
-      to   { transform: scale(1.06); }
-    }
+  .page .big-name{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:21px;color:#0b2e63;
+    text-align:center;text-shadow:0 1px 0 #fff,0 -1px 0 rgba(0,0,0,.18),0 2px 4px rgba(0,0,0,.12)}
+  .page .tag{font-size:10px;letter-spacing:.34em;text-transform:uppercase;color:#a67c00;font-weight:700}
 
-    .school-title {
-      margin-top: 10px;
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      text-align: center;
-      color: #fef3c7;
-      text-shadow:
-        0 -1px 0 rgba(0, 0, 0, 0.75),
-        0 2px 1px rgba(255, 255, 255, 0.35),
-        0 6px 14px rgba(0, 0, 0, 0.6);
-    }
-
-    .uniform-ref-badge {
-      position: absolute;
-      bottom: 14px;
-      left: 16px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      padding: 4px 10px 4px 4px;
-      border-radius: 999px;
-      color: #e2e8f0;
-      font-size: 11px;
-    }
-    .uniform-ref-badge img {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      object-fit: cover;
-    }
-
-    /* Main Portal Shell */
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px 20px;
-      background: #0f172a;
-      color: #fff;
-    }
-    .brand-box { display: flex; align-items: center; gap: 10px; font-weight: 700; }
-    .brand-box img { width: 32px; height: 32px; border-radius: 6px; background: #fff; padding: 2px; object-fit: contain; }
-    .wrap { max-width: 920px; margin: 24px auto; padding: 0 16px; }
-    .card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 4px 16px rgba(0,0,0,.06); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 16px; }
-    .tile { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; font-weight: 600; }
-    .row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
-    input, button { padding: 10px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px; }
-    button { background: #2563eb; color: #fff; border: none; cursor: pointer; font-weight: 600; }
-    button.secondary { background: #334155; }
-    .hidden { display: none; }
-    .status { margin-top: 12px; font-size: 13px; color: #475569; }
-  </style>
+  /* ---------- portal ---------- */
+  header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:#0f172a;color:#fff}
+  .brand-box{display:flex;align-items:center;gap:10px;font-weight:700}
+  .brand-box img{width:32px;height:32px;border-radius:6px;background:#fff;padding:2px;object-fit:contain}
+  .wrap{max-width:920px;margin:24px auto;padding:0 16px}
+  .card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 4px 16px rgba(0,0,0,.06)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+  .tile{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px;font-weight:600}
+  .row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+  input,button{padding:10px 12px;border-radius:8px;border:1px solid #cbd5e1;font-size:14px}
+  button{background:#2563eb;color:#fff;border:none;cursor:pointer;font-weight:600}
+  button.secondary{background:#334155}
+  .hidden{display:none}
+  .status{margin-top:12px;font-size:13px;color:#475569}
+</style>
 </head>
 <body>
 
-  <!-- Intro Animation Overlay (Tap anywhere to skip) -->
-  <div id="introOverlay" onclick="skipIntro()">
-    <div class="stage">
-      <div class="skip-hint">Tap to skip animation</div>
+<div id="introOverlay" onclick="skipIntro()">
+  <div class="stage">
+    <div class="skip-hint">Tap to skip animation</div>
 
-      <div id="kidWrap" class="kid-wrap">
-        <div class="kid-bob">
-          <svg viewBox="0 0 210 290" width="210" height="290" aria-label="Cartoon school student">
-            <!-- School Bag -->
-            <rect x="42" y="102" width="44" height="86" rx="14" fill="#1d4ed8" stroke="#0f172a" stroke-width="3" />
-            <rect x="50" y="146" width="28" height="28" rx="6" fill="#f59e0b" />
+    <!-- ===== cartoon kid, uniform from the photo ===== -->
+    <div id="kid" class="kid">
+      <div class="kid-shadow"></div>
+      <div class="kid-bob">
+        <svg viewBox="0 0 260 330" width="230" height="330" aria-label="School student">
+          <defs>
+            <linearGradient id="shirt" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#7ea3d4"/><stop offset=".55" stop-color="#5b7fb3"/><stop offset="1" stop-color="#46679a"/>
+            </linearGradient>
+            <linearGradient id="pant" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#232f45"/><stop offset="1" stop-color="#141c2b"/>
+            </linearGradient>
+            <linearGradient id="bag" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#2f5fb3"/><stop offset="1" stop-color="#1b3f7d"/>
+            </linearGradient>
+            <radialGradient id="skin" cx=".4" cy=".3" r=".8">
+              <stop offset="0" stop-color="#f6cfae"/><stop offset="1" stop-color="#e0ab84"/>
+            </radialGradient>
+          </defs>
 
-            <!-- Legs (Uniform dark navy pants + black shoes) -->
-            <g class="leg-left">
-              <rect x="84" y="192" width="22" height="74" rx="8" fill="#1e293b" />
-              <rect x="80" y="258" width="32" height="14" rx="6" fill="#090d16" />
-            </g>
-            <g class="leg-right">
-              <rect x="110" y="192" width="22" height="74" rx="8" fill="#1e293b" />
-              <rect x="108" y="258" width="32" height="14" rx="6" fill="#090d16" />
-            </g>
+          <!-- bag behind -->
+          <g>
+            <rect x="46" y="118" width="56" height="104" rx="18" fill="url(#bag)" stroke="#0b1f3a" stroke-width="3"/>
+            <rect x="56" y="168" width="36" height="34" rx="8" fill="#f1a504"/>
+            <rect x="62" y="176" width="24" height="4" rx="2" fill="#c98600"/>
+          </g>
 
-            <!-- Shirt (Blue uniform shirt matching 200019.jpg) -->
-            <rect x="76" y="104" width="68" height="94" rx="14" fill="#6085b8" />
-            <!-- Pocket + emblem -->
-            <rect x="114" y="124" width="20" height="22" rx="3" fill="#4f71a1" />
-            <circle cx="124" cy="135" r="5" fill="#f59e0b" />
-            <!-- Lanyard -->
-            <line x1="100" y1="106" x2="108" y2="152" stroke="#1e3a8a" stroke-width="4" />
-            <rect x="102" y="150" width="14" height="18" rx="2" fill="#e2e8f0" />
+          <!-- legs -->
+          <g class="leg-l">
+            <rect x="96" y="234" width="30" height="78" rx="10" fill="url(#pant)"/>
+            <rect x="92" y="302" width="40" height="17" rx="7" fill="#0a0f18"/>
+          </g>
+          <g class="leg-r">
+            <rect x="130" y="234" width="30" height="78" rx="10" fill="url(#pant)"/>
+            <rect x="128" y="302" width="40" height="17" rx="7" fill="#0a0f18"/>
+          </g>
 
-            <!-- Right Arm (Thumbs up pose) -->
-            <g class="arm-right">
-              <rect x="136" y="114" width="20" height="62" rx="10" fill="#6085b8" />
-              <circle cx="146" cy="180" r="11" fill="#f1c29b" />
-              <rect x="142" y="162" width="8" height="12" rx="4" fill="#f1c29b" />
-            </g>
+          <!-- torso -->
+          <rect x="92" y="140" width="76" height="104" rx="18" fill="url(#shirt)" stroke="#2f4a73" stroke-width="2"/>
+          <!-- collar -->
+          <path d="M112 142 L130 162 L148 142 Z" fill="#e9eef7"/>
+          <!-- placket + buttons -->
+          <line x1="130" y1="162" x2="130" y2="238" stroke="#3d5c8c" stroke-width="2"/>
+          <circle cx="130" cy="180" r="2.4" fill="#e9eef7"/><circle cx="130" cy="200" r="2.4" fill="#e9eef7"/><circle cx="130" cy="220" r="2.4" fill="#e9eef7"/>
+          <!-- pocket + emblem -->
+          <rect x="142" y="166" width="22" height="26" rx="4" fill="#527099"/>
+          <circle cx="153" cy="179" r="6.5" fill="#f1a504"/><circle cx="153" cy="179" r="3" fill="#0b2e63"/>
 
-            <!-- Head -->
-            <circle cx="110" cy="64" r="34" fill="#f1c29b" />
-            <!-- Hair -->
-            <path d="M76 60 C78 24, 142 22, 144 62 C132 45, 96 45, 76 60 Z" fill="#18181b" />
-            <!-- Sunglasses (200019.jpg style) -->
-            <rect x="86" y="56" width="22" height="13" rx="3" fill="#0f172a" />
-            <rect x="114" y="56" width="22" height="13" rx="3" fill="#0f172a" />
-            <line x1="108" y1="61" x2="114" y2="61" stroke="#0f172a" stroke-width="3" />
-            <!-- Blinking eyes behind/under -->
-            <g class="eye-lid">
-              <circle cx="97" cy="63" r="2.5" fill="#fff" />
-              <circle cx="125" cy="63" r="2.5" fill="#fff" />
-            </g>
-            <!-- Smile -->
-            <path d="M101 80 Q110 88 119 80" fill="none" stroke="#7c2d12" stroke-width="3" stroke-linecap="round" />
-          </svg>
-        </div>
+          <!-- lanyard + ID card -->
+          <path d="M118 144 L130 196 L142 144" fill="none" stroke="#12336b" stroke-width="4" stroke-linejoin="round"/>
+          <rect x="121" y="192" width="18" height="24" rx="3" fill="#eef3fb" stroke="#9fb3d1" stroke-width="1.4"/>
+          <rect x="124" y="197" width="12" height="5" rx="1.5" fill="#2f5fb3"/>
+          <rect x="124" y="205" width="12" height="3" rx="1.5" fill="#9fb3d1"/>
+
+          <!-- left arm down -->
+          <rect x="78" y="150" width="22" height="70" rx="11" fill="#5b7fb3" stroke="#2f4a73" stroke-width="1.6"/>
+          <circle cx="89" cy="224" r="12" fill="url(#skin)"/>
+
+          <!-- right arm (thumbs up) -->
+          <g class="arm-r">
+            <rect x="158" y="150" width="22" height="70" rx="11" fill="#5b7fb3" stroke="#2f4a73" stroke-width="1.6"/>
+            <circle cx="169" cy="224" r="13" fill="url(#skin)"/>
+            <rect x="164" y="200" width="9" height="16" rx="4.5" fill="url(#skin)"/>
+          </g>
+
+          <!-- head -->
+          <circle cx="130" cy="104" r="42" fill="url(#skin)"/>
+          <!-- ears -->
+          <circle cx="89" cy="106" r="7" fill="#e0ab84"/><circle cx="171" cy="106" r="7" fill="#e0ab84"/>
+          <!-- hair -->
+          <path d="M88 100 C90 56 172 54 172 100 C162 78 140 70 130 70 C112 70 98 80 88 100 Z" fill="#15161a"/>
+          <!-- eyes -->
+          <g class="eye">
+            <ellipse cx="115" cy="100" rx="6" ry="6.6" fill="#ffffff"/>
+            <ellipse cx="145" cy="100" rx="6" ry="6.6" fill="#ffffff"/>
+            <circle cx="116" cy="101" r="3.1" fill="#241a14"/>
+            <circle cx="146" cy="101" r="3.1" fill="#241a14"/>
+            <circle cx="117.2" cy="99.6" r="1" fill="#ffffff"/>
+            <circle cx="147.2" cy="99.6" r="1" fill="#ffffff"/>
+          </g>
+          <!-- sunglasses pushed up on the head -->
+          <g opacity=".96">
+            <rect x="101" y="72" width="25" height="14" rx="4.5" fill="#14161b"/>
+            <rect x="134" y="72" width="25" height="14" rx="4.5" fill="#14161b"/>
+            <rect x="125" y="76" width="10" height="4" fill="#14161b"/>
+            <rect x="105" y="75" width="7" height="3" rx="1.5" fill="rgba(255,255,255,.4)"/>
+            <rect x="138" y="75" width="7" height="3" rx="1.5" fill="rgba(255,255,255,.4)"/>
+          </g>
+          <!-- smile -->
+          <path d="M118 122 Q130 132 142 122" fill="none" stroke="#8a4a2f" stroke-width="3.4" stroke-linecap="round"/>
+          <!-- brows above glasses -->
+          <path d="M105 90 Q114 87 123 90" fill="none" stroke="#15161a" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M137 90 Q146 87 155 90" fill="none" stroke="#15161a" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>
       </div>
+    </div>
 
-      <!-- Notebook / Copy popping out from bag with embossed logo -->
-      <div id="notebookBox" class="notebook-box">
-        <div class="notebook-cover">
-          <img
-            class="embossed-logo"
-            src="188408.png"
-            alt="HK Hind Public School Logo"
-            onerror="this.style.display='none'"
-          />
-          <div class="school-title">HK Hind Public School</div>
+    <!-- ===== notebook ===== -->
+    <div id="book" class="book">
+      <div class="book-3d">
+        <div class="page">
+          <div class="emb">
+            <img class="logo-plate" src="188408.png" alt="School logo" onerror="this.style.display='none'"/>
+          </div>
+          <div class="big-name">HK Hind Public School</div>
+          <div class="tag">Learn &middot; Grow &middot; Excel</div>
         </div>
-      </div>
-
-      <div class="uniform-ref-badge">
-        <img src="200019.jpg" alt="Uniform reference" onerror="this.style.display='none'" />
-        <span>Uniform Ref</span>
+        <div class="cover">
+          <div class="glow"></div>
+          <img class="logo-plate" src="188408.png" alt="School logo" onerror="this.style.display='none'"/>
+          <div class="book-name">HK Hind<br/>Public School</div>
+        </div>
       </div>
     </div>
   </div>
+</div>
 
-  <!-- Main Index Portal -->
-  <header>
-    <div class="brand-box">
-      <img src="188408.png" alt="Logo" onerror="this.style.display='none'" />
-      <span id="brand">HK Hind Public School (2027-28)</span>
-    </div>
-    <button id="logoutBtn" class="secondary hidden" onclick="logout()">
-      <span id="logoutIcon"></span> Logout
-    </button>
-  </header>
+<header>
+  <div class="brand-box">
+    <img src="188408.png" alt="Logo" onerror="this.style.display='none'" />
+    <span id="brand">HK Hind Public School (2027-28)</span>
+  </div>
+  <button id="logoutBtn" class="secondary hidden" onclick="logout()">
+    <span id="logoutIcon"></span> Logout
+  </button>
+</header>
 
-  <div class="wrap">
-    <div id="loginCard" class="card">
-      <h3>Admin Login</h3>
-      <div class="row">
-        <input id="adminId" type="text" placeholder="Admin ID (HKADMIN)" />
-        <input id="adminPin" type="password" placeholder="PIN (1234)" />
-        <button onclick="login()">Login</button>
-      </div>
-      <div id="loginMsg" class="status"></div>
+<div class="wrap">
+  <div id="loginCard" class="card">
+    <h3>Admin Login</h3>
+    <div class="row">
+      <input id="adminId" type="text" placeholder="Admin ID (HKADMIN)" />
+      <input id="adminPin" type="password" placeholder="PIN (1234)" />
+      <button onclick="login()">Login</button>
     </div>
-
-    <div id="dashCard" class="card hidden">
-      <h3>Admin Dashboard</h3>
-      <div class="row">
-        <button onclick="syncTest()">Test Firebase Sync</button>
-        <button class="secondary" onclick="loadDashboard()">Refresh Data</button>
-      </div>
-      <div id="tiles" class="grid"></div>
-      <div id="syncStatus" class="status"></div>
-    </div>
+    <div id="loginMsg" class="status"></div>
   </div>
 
-  <script>
-    const FIREBASE_DB_URL = "https://hk-hind-school-default-rtdb.firebaseio.com";
+  <div id="dashCard" class="card hidden">
+    <h3>Admin Dashboard</h3>
+    <div class="row">
+      <button onclick="syncTest()">Test Firebase Sync</button>
+      <button class="secondary" onclick="loadDashboard()">Refresh Data</button>
+    </div>
+    <div id="tiles" class="grid"></div>
+    <div id="syncStatus" class="status"></div>
+  </div>
+</div>
 
-    const I = {
-      logout: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>'
-    };
+<script>
+  const FIREBASE_DB_URL = "https://hk-hind-school-default-rtdb.firebaseio.com";
 
-    const TILES = [
-      "Students", "Attendance", "Teachers", "Salary", "Exams", "Time table",
-      "Holidays", "Syllabus", "Stock", "Fees", "Expenses", "Notices", "Backup"
-    ];
+  const I = {
+    logout: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>'
+  };
 
-    const AUTH_KEY = "hk_hind_auth_v1";
-    const introTimers = [];
+  const TILES = ["Students","Attendance","Teachers","Salary","Exams","Time table","Holidays","Syllabus","Stock","Fees","Expenses","Notices","Backup"];
 
-    function skipIntro() {
-      introTimers.forEach(id => clearTimeout(id));
-      document.getElementById("introOverlay").classList.add("done");
+  const AUTH_KEY = "hk_hind_auth_v1";
+  const introTimers = [];
+
+  function at(ms, fn){ introTimers.push(setTimeout(fn, ms)); }
+
+  function startIntroTimeline(){
+    const kid = document.getElementById("kid");
+    at(1500, () => kid.classList.add("stopped"));   // reaches the centre and stops
+    at(4900, () => kid.classList.add("thumbs"));    // thumbs up
+    at(5150, () => kid.classList.remove("stopped"));// walks out to the right
+    at(6500, skipIntro);                            // done
+  }
+
+  function skipIntro(){
+    introTimers.forEach(clearTimeout);
+    const o = document.getElementById("introOverlay");
+    if (o) o.classList.add("done");
+  }
+
+  async function dbGet(path){
+    const res = await fetch(`${FIREBASE_DB_URL}/${path}.json`);
+    if (!res.ok) throw new Error(`GET failed (${res.status})`);
+    return res.json();
+  }
+
+  async function dbPatch(path, data){
+    const res = await fetch(`${FIREBASE_DB_URL}/${path}.json`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+    if (!res.ok) throw new Error(`PATCH failed (${res.status})`);
+    return res.json();
+  }
+
+  function renderTiles(){
+    document.getElementById("tiles").innerHTML = TILES.map(t => `<div class="tile">${t}</div>`).join("");
+  }
+
+  function login(){
+    const id = document.getElementById("adminId").value.trim();
+    const pin = document.getElementById("adminPin").value.trim();
+    if (id === "HKADMIN" && pin === "1234"){
+      localStorage.setItem(AUTH_KEY, JSON.stringify({ id, at: Date.now() }));
+      showDashboard();
+    } else {
+      document.getElementById("loginMsg").textContent = "Galat ID ya PIN.";
     }
+  }
 
-    function startIntroTimeline() {
-      const kid = document.getElementById("kidWrap");
-      const book = document.getElementById("notebookBox");
+  function logout(){
+    localStorage.removeItem(AUTH_KEY);
+    document.getElementById("dashCard").classList.add("hidden");
+    document.getElementById("logoutBtn").classList.add("hidden");
+    document.getElementById("loginCard").classList.remove("hidden");
+  }
 
-      // ~1.15s: center mein rukne ke baad copy bahar aati hai
-      introTimers.push(setTimeout(() => {
-        kid.classList.add("paused");
-        book.classList.add("pop-in");
-      }, 1150));
+  function showDashboard(){
+    document.getElementById("loginCard").classList.add("hidden");
+    document.getElementById("dashCard").classList.remove("hidden");
+    document.getElementById("logoutBtn").classList.remove("hidden");
+    document.getElementById("logoutIcon").innerHTML = I.logout;
+    renderTiles();
+    loadDashboard();
+  }
 
-      // ~3.95s: copy udke bag mein jaati hai
-      introTimers.push(setTimeout(() => {
-        book.classList.remove("pop-in");
-        book.classList.add("fly-back");
-      }, 3950));
-
-      // ~4.65s: thumbs up + right side walk out
-      introTimers.push(setTimeout(() => {
-        kid.classList.add("thumbs-up");
-        kid.classList.remove("paused");
-      }, 4650));
-
-      // ~6.45s: intro khatam
-      introTimers.push(setTimeout(() => {
-        skipIntro();
-      }, 6450));
+  async function syncTest(){
+    const el = document.getElementById("syncStatus");
+    el.textContent = "Syncing...";
+    try{
+      await dbPatch("meta", { session: "2027-28", lastPing: new Date().toISOString() });
+      el.textContent = "Connected! meta/lastPing update ho gaya.";
+    }catch(err){
+      el.textContent = `Error: ${err.message} (Firebase Rules check karo)`;
     }
+  }
 
-    async function dbGet(path) {
-      const res = await fetch(`${FIREBASE_DB_URL}/${path}.json`);
-      if (!res.ok) throw new Error(`GET failed (${res.status})`);
-      return res.json();
+  async function loadDashboard(){
+    const el = document.getElementById("syncStatus");
+    try{
+      const meta = await dbGet("meta");
+      el.textContent = meta
+        ? `Session: ${meta.session || "2027-28"} | Last ping: ${meta.lastPing || "-"}`
+        : "DB reachable (meta empty).";
+    }catch(err){
+      el.textContent = `Read error: ${err.message}`;
     }
+  }
 
-    async function dbPatch(path, data) {
-      const res = await fetch(`${FIREBASE_DB_URL}/${path}.json`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data)
-      });
-      if (!res.ok) throw new Error(`PATCH failed (${res.status})`);
-      return res.json();
-    }
-
-    function renderTiles() {
-      document.getElementById("tiles").innerHTML = TILES.map(t => `<div class="tile">${t}</div>`).join("");
-    }
-
-    function login() {
-      const id = document.getElementById("adminId").value.trim();
-      const pin = document.getElementById("adminPin").value.trim();
-      if (id === "HKADMIN" && pin === "1234") {
-        localStorage.setItem(AUTH_KEY, JSON.stringify({ id, at: Date.now() }));
-        showDashboard();
-      } else {
-        document.getElementById("loginMsg").textContent = "Galat ID ya PIN.";
-      }
-    }
-
-    function logout() {
-      localStorage.removeItem(AUTH_KEY);
-      document.getElementById("dashCard").classList.add("hidden");
-      document.getElementById("logoutBtn").classList.add("hidden");
-      document.getElementById("loginCard").classList.remove("hidden");
-    }
-
-    function showDashboard() {
-      document.getElementById("loginCard").classList.add("hidden");
-      document.getElementById("dashCard").classList.remove("hidden");
-      document.getElementById("logoutBtn").classList.remove("hidden");
-      document.getElementById("logoutIcon").innerHTML = I.logout;
-      renderTiles();
-      loadDashboard();
-    }
-
-    async function syncTest() {
-      const el = document.getElementById("syncStatus");
-      el.textContent = "Syncing...";
-      try {
-        await dbPatch("meta", { session: "2027-28", lastPing: new Date().toISOString() });
-        el.textContent = "Connected! meta/lastPing update ho gaya.";
-      } catch (err) {
-        el.textContent = `Error: ${err.message} (Firebase Rules check karo)`;
-      }
-    }
-
-    async function loadDashboard() {
-      const el = document.getElementById("syncStatus");
-      try {
-        const meta = await dbGet("meta");
-        el.textContent = meta ? `Session: ${meta.session || "2027-28"} | Last ping: ${meta.lastPing || "-"}` : "DB reachable (meta empty).";
-      } catch (err) {
-        el.textContent = `Read error: ${err.message}`;
-      }
-    }
-
-    startIntroTimeline();
-    if (localStorage.getItem(AUTH_KEY)) showDashboard();
-  </script>
+  startIntroTimeline();
+  if (localStorage.getItem(AUTH_KEY)) showDashboard();
+</script>
 </body>
 </html>
