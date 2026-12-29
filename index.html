@@ -1,30 +1,516 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>H.K. Hind Public School</title>
-<style>
-  html,body{height:100%;margin:0}
-  body{
-    display:grid;
-    place-items:center;
-    background:#0B2E63;
-    color:#F1A504;
-    font-family:Georgia,"Times New Roman",serif;
-    text-align:center;
-    padding:24px;
-  }
-  h1{
-    margin:0;
-    font-size:clamp(28px,7vw,56px);
-    font-weight:700;
-    letter-spacing:.02em;
-    line-height:1.2;
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HK Hind Public School</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    /* Intro Splash Overlay */
+    #introOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at 50% 35%, #1e3a8a 0%, #0f172a 75%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #introOverlay.done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .stage {
+      position: relative;
+      width: min(760px, 96vw);
+      height: min(460px, 76vh);
+      overflow: hidden;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #1d4ed8 0%, #0f172a 72%, #1e293b 72%, #020617 100%);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .skip-hint {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: 0.4px;
+      backdrop-filter: blur(6px);
+    }
+
+    /* Kid container: 0s -> 6.4s total */
+    .kid-wrap {
+      position: absolute;
+      bottom: 56px;
+      left: 50%;
+      width: 210px;
+      height: 290px;
+      transform: translateX(-140vw);
+      animation: kidJourney 6.4s cubic-bezier(0.22, 0.85, 0.36, 1) forwards;
+    }
+
+    @keyframes kidJourney {
+      0%   { transform: translateX(-140vw); }
+      18%  { transform: translateX(-50%); }     /* center mein rukta hai */
+      72%  { transform: translateX(-50%); }     /* notebook + thumbs up */
+      100% { transform: translateX(140vw); }   /* right side walk out */
+    }
+
+    .kid-bob {
+      width: 100%;
+      height: 100%;
+      animation: bodyBob 0.36s ease-in-out infinite alternate;
+    }
+    .kid-wrap.paused .kid-bob {
+      animation-play-state: paused;
+    }
+    @keyframes bodyBob {
+      from { transform: translateY(0px); }
+      to   { transform: translateY(-7px); }
+    }
+
+    /* Walking legs */
+    .leg-left {
+      transform-origin: 92px 195px;
+      animation: legSwingL 0.36s ease-in-out infinite alternate;
+    }
+    .leg-right {
+      transform-origin: 118px 195px;
+      animation: legSwingR 0.36s ease-in-out infinite alternate;
+    }
+    .kid-wrap.paused .leg-left,
+    .kid-wrap.paused .leg-right {
+      animation-play-state: paused;
+    }
+    @keyframes legSwingL {
+      from { transform: rotate(-22deg); }
+      to   { transform: rotate(22deg); }
+    }
+    @keyframes legSwingR {
+      from { transform: rotate(22deg); }
+      to   { transform: rotate(-22deg); }
+    }
+
+    /* Eye blink */
+    .eye-lid {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: blink 3.1s infinite;
+    }
+    @keyframes blink {
+      0%, 44%, 48%, 92%, 96%, 100% { transform: scaleY(1); }
+      46%, 94% { transform: scaleY(0.08); }
+    }
+
+    /* Thumbs up arm (active around 4.1s - 5.3s) */
+    .arm-right {
+      transform-origin: 146px 128px;
+      transition: transform 0.25s ease;
+    }
+    .kid-wrap.thumbs-up .arm-right {
+      transform: rotate(-118deg) translate(-6px, -6px);
+    }
+
+    /* Notebook / Copy animation */
+    .notebook-box {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      width: 270px;
+      max-width: 78vw;
+      height: 195px;
+      transform: translate(-50%, 40px) scale(0.15);
+      opacity: 0;
+      filter: blur(8px);
+      z-index: 20;
+      pointer-events: none;
+      perspective: 900px;
+    }
+    .notebook-box.pop-in {
+      animation: bookPop 1.05s cubic-bezier(0.18, 0.9, 0.3, 1.05) forwards;
+    }
+    .notebook-box.fly-back {
+      animation: bookFlyBack 0.72s cubic-bezier(0.55, 0.06, 0.68, 0.53) forwards;
+    }
+
+    @keyframes bookPop {
+      0% {
+        opacity: 0;
+        filter: blur(10px);
+        transform: translate(-50%, 70px) scale(0.15);
+      }
+      55% {
+        opacity: 1;
+        filter: blur(3px);
+        transform: translate(-50%, -32px) scale(1.06);
+      }
+      100% {
+        opacity: 1;
+        filter: blur(0px);
+        transform: translate(-50%, -22px) scale(1);
+      }
+    }
+
+    @keyframes bookFlyBack {
+      0% {
+        opacity: 1;
+        filter: blur(0px);
+        transform: translate(-50%, -22px) scale(1) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        filter: blur(6px);
+        transform: translate(-75px, 95px) scale(0.12) rotate(-26deg);
+      }
+    }
+
+    .notebook-cover {
+      width: 100%;
+      height: 100%;
+      border-radius: 8px 16px 16px 8px;
+      background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
+      border-left: 16px solid #f59e0b;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45), inset 0 0 0 2px rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 18px;
+      transform-origin: left center;
+      animation: coverOpen 0.7s ease 0.45s both;
+    }
+
+    @keyframes coverOpen {
+      0%   { transform: rotateY(-55deg); }
+      100% { transform: rotateY(0deg); }
+    }
+
+    /* Embossed Logo + School Name */
+    .embossed-logo {
+      width: 82px;
+      height: 82px;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #ffffff;
+      padding: 6px;
+      box-shadow:
+        0 4px 10px rgba(0, 0, 0, 0.45),
+        inset 0 1px 2px rgba(255, 255, 255, 0.8);
+      animation: logoPulse 1.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes logoPulse {
+      from { transform: scale(0.96); }
+      to   { transform: scale(1.06); }
+    }
+
+    .school-title {
+      margin-top: 10px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-align: center;
+      color: #fef3c7;
+      text-shadow:
+        0 -1px 0 rgba(0, 0, 0, 0.75),
+        0 2px 1px rgba(255, 255, 255, 0.35),
+        0 6px 14px rgba(0, 0, 0, 0.6);
+    }
+
+    .uniform-ref-badge {
+      position: absolute;
+      bottom: 14px;
+      left: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 4px 10px 4px 4px;
+      border-radius: 999px;
+      color: #e2e8f0;
+      font-size: 11px;
+    }
+    .uniform-ref-badge img {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    /* Main Portal Shell */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px;
+      background: #0f172a;
+      color: #fff;
+    }
+    .brand-box { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+    .brand-box img { width: 32px; height: 32px; border-radius: 6px; background: #fff; padding: 2px; object-fit: contain; }
+    .wrap { max-width: 920px; margin: 24px auto; padding: 0 16px; }
+    .card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 4px 16px rgba(0,0,0,.06); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 16px; }
+    .tile { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; font-weight: 600; }
+    .row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+    input, button { padding: 10px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px; }
+    button { background: #2563eb; color: #fff; border: none; cursor: pointer; font-weight: 600; }
+    button.secondary { background: #334155; }
+    .hidden { display: none; }
+    .status { margin-top: 12px; font-size: 13px; color: #475569; }
+  </style>
 </head>
 <body>
-  <h1>H.K. Hind Public School</h1>
+
+  <!-- Intro Animation Overlay (Tap anywhere to skip) -->
+  <div id="introOverlay" onclick="skipIntro()">
+    <div class="stage">
+      <div class="skip-hint">Tap to skip animation</div>
+
+      <div id="kidWrap" class="kid-wrap">
+        <div class="kid-bob">
+          <svg viewBox="0 0 210 290" width="210" height="290" aria-label="Cartoon school student">
+            <!-- School Bag -->
+            <rect x="42" y="102" width="44" height="86" rx="14" fill="#1d4ed8" stroke="#0f172a" stroke-width="3" />
+            <rect x="50" y="146" width="28" height="28" rx="6" fill="#f59e0b" />
+
+            <!-- Legs (Uniform dark navy pants + black shoes) -->
+            <g class="leg-left">
+              <rect x="84" y="192" width="22" height="74" rx="8" fill="#1e293b" />
+              <rect x="80" y="258" width="32" height="14" rx="6" fill="#090d16" />
+            </g>
+            <g class="leg-right">
+              <rect x="110" y="192" width="22" height="74" rx="8" fill="#1e293b" />
+              <rect x="108" y="258" width="32" height="14" rx="6" fill="#090d16" />
+            </g>
+
+            <!-- Shirt (Blue uniform shirt matching 200019.jpg) -->
+            <rect x="76" y="104" width="68" height="94" rx="14" fill="#6085b8" />
+            <!-- Pocket + emblem -->
+            <rect x="114" y="124" width="20" height="22" rx="3" fill="#4f71a1" />
+            <circle cx="124" cy="135" r="5" fill="#f59e0b" />
+            <!-- Lanyard -->
+            <line x1="100" y1="106" x2="108" y2="152" stroke="#1e3a8a" stroke-width="4" />
+            <rect x="102" y="150" width="14" height="18" rx="2" fill="#e2e8f0" />
+
+            <!-- Right Arm (Thumbs up pose) -->
+            <g class="arm-right">
+              <rect x="136" y="114" width="20" height="62" rx="10" fill="#6085b8" />
+              <circle cx="146" cy="180" r="11" fill="#f1c29b" />
+              <rect x="142" y="162" width="8" height="12" rx="4" fill="#f1c29b" />
+            </g>
+
+            <!-- Head -->
+            <circle cx="110" cy="64" r="34" fill="#f1c29b" />
+            <!-- Hair -->
+            <path d="M76 60 C78 24, 142 22, 144 62 C132 45, 96 45, 76 60 Z" fill="#18181b" />
+            <!-- Sunglasses (200019.jpg style) -->
+            <rect x="86" y="56" width="22" height="13" rx="3" fill="#0f172a" />
+            <rect x="114" y="56" width="22" height="13" rx="3" fill="#0f172a" />
+            <line x1="108" y1="61" x2="114" y2="61" stroke="#0f172a" stroke-width="3" />
+            <!-- Blinking eyes behind/under -->
+            <g class="eye-lid">
+              <circle cx="97" cy="63" r="2.5" fill="#fff" />
+              <circle cx="125" cy="63" r="2.5" fill="#fff" />
+            </g>
+            <!-- Smile -->
+            <path d="M101 80 Q110 88 119 80" fill="none" stroke="#7c2d12" stroke-width="3" stroke-linecap="round" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Notebook / Copy popping out from bag with embossed logo -->
+      <div id="notebookBox" class="notebook-box">
+        <div class="notebook-cover">
+          <img
+            class="embossed-logo"
+            src="188408.png"
+            alt="HK Hind Public School Logo"
+            onerror="this.style.display='none'"
+          />
+          <div class="school-title">HK Hind Public School</div>
+        </div>
+      </div>
+
+      <div class="uniform-ref-badge">
+        <img src="200019.jpg" alt="Uniform reference" onerror="this.style.display='none'" />
+        <span>Uniform Ref</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Index Portal -->
+  <header>
+    <div class="brand-box">
+      <img src="188408.png" alt="Logo" onerror="this.style.display='none'" />
+      <span id="brand">HK Hind Public School (2027-28)</span>
+    </div>
+    <button id="logoutBtn" class="secondary hidden" onclick="logout()">
+      <span id="logoutIcon"></span> Logout
+    </button>
+  </header>
+
+  <div class="wrap">
+    <div id="loginCard" class="card">
+      <h3>Admin Login</h3>
+      <div class="row">
+        <input id="adminId" type="text" placeholder="Admin ID (HKADMIN)" />
+        <input id="adminPin" type="password" placeholder="PIN (1234)" />
+        <button onclick="login()">Login</button>
+      </div>
+      <div id="loginMsg" class="status"></div>
+    </div>
+
+    <div id="dashCard" class="card hidden">
+      <h3>Admin Dashboard</h3>
+      <div class="row">
+        <button onclick="syncTest()">Test Firebase Sync</button>
+        <button class="secondary" onclick="loadDashboard()">Refresh Data</button>
+      </div>
+      <div id="tiles" class="grid"></div>
+      <div id="syncStatus" class="status"></div>
+    </div>
+  </div>
+
+  <script>
+    const FIREBASE_DB_URL = "https://hk-hind-school-default-rtdb.firebaseio.com";
+
+    const I = {
+      logout: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>'
+    };
+
+    const TILES = [
+      "Students", "Attendance", "Teachers", "Salary", "Exams", "Time table",
+      "Holidays", "Syllabus", "Stock", "Fees", "Expenses", "Notices", "Backup"
+    ];
+
+    const AUTH_KEY = "hk_hind_auth_v1";
+    const introTimers = [];
+
+    function skipIntro() {
+      introTimers.forEach(id => clearTimeout(id));
+      document.getElementById("introOverlay").classList.add("done");
+    }
+
+    function startIntroTimeline() {
+      const kid = document.getElementById("kidWrap");
+      const book = document.getElementById("notebookBox");
+
+      // ~1.15s: center mein rukne ke baad copy bahar aati hai
+      introTimers.push(setTimeout(() => {
+        kid.classList.add("paused");
+        book.classList.add("pop-in");
+      }, 1150));
+
+      // ~3.95s: copy udke bag mein jaati hai
+      introTimers.push(setTimeout(() => {
+        book.classList.remove("pop-in");
+        book.classList.add("fly-back");
+      }, 3950));
+
+      // ~4.65s: thumbs up + right side walk out
+      introTimers.push(setTimeout(() => {
+        kid.classList.add("thumbs-up");
+        kid.classList.remove("paused");
+      }, 4650));
+
+      // ~6.45s: intro khatam
+      introTimers.push(setTimeout(() => {
+        skipIntro();
+      }, 6450));
+    }
+
+    async function dbGet(path) {
+      const res = await fetch(`${FIREBASE_DB_URL}/${path}.json`);
+      if (!res.ok) throw new Error(`GET failed (${res.status})`);
+      return res.json();
+    }
+
+    async function dbPatch(path, data) {
+      const res = await fetch(`${FIREBASE_DB_URL}/${path}.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error(`PATCH failed (${res.status})`);
+      return res.json();
+    }
+
+    function renderTiles() {
+      document.getElementById("tiles").innerHTML = TILES.map(t => `<div class="tile">${t}</div>`).join("");
+    }
+
+    function login() {
+      const id = document.getElementById("adminId").value.trim();
+      const pin = document.getElementById("adminPin").value.trim();
+      if (id === "HKADMIN" && pin === "1234") {
+        localStorage.setItem(AUTH_KEY, JSON.stringify({ id, at: Date.now() }));
+        showDashboard();
+      } else {
+        document.getElementById("loginMsg").textContent = "Galat ID ya PIN.";
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem(AUTH_KEY);
+      document.getElementById("dashCard").classList.add("hidden");
+      document.getElementById("logoutBtn").classList.add("hidden");
+      document.getElementById("loginCard").classList.remove("hidden");
+    }
+
+    function showDashboard() {
+      document.getElementById("loginCard").classList.add("hidden");
+      document.getElementById("dashCard").classList.remove("hidden");
+      document.getElementById("logoutBtn").classList.remove("hidden");
+      document.getElementById("logoutIcon").innerHTML = I.logout;
+      renderTiles();
+      loadDashboard();
+    }
+
+    async function syncTest() {
+      const el = document.getElementById("syncStatus");
+      el.textContent = "Syncing...";
+      try {
+        await dbPatch("meta", { session: "2027-28", lastPing: new Date().toISOString() });
+        el.textContent = "Connected! meta/lastPing update ho gaya.";
+      } catch (err) {
+        el.textContent = `Error: ${err.message} (Firebase Rules check karo)`;
+      }
+    }
+
+    async function loadDashboard() {
+      const el = document.getElementById("syncStatus");
+      try {
+        const meta = await dbGet("meta");
+        el.textContent = meta ? `Session: ${meta.session || "2027-28"} | Last ping: ${meta.lastPing || "-"}` : "DB reachable (meta empty).";
+      } catch (err) {
+        el.textContent = `Read error: ${err.message}`;
+      }
+    }
+
+    startIntroTimeline();
+    if (localStorage.getItem(AUTH_KEY)) showDashboard();
+  </script>
 </body>
 </html>
